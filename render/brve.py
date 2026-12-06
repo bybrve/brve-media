@@ -17,6 +17,10 @@ SEEDS = dict(bg='#F2EEF7', card='#FFFFFF', main='#3B2466', ink='#21163A', accent
 
 @lru_cache(maxsize=256)
 def font(kind, weight, size):
+    if kind == 'k':
+        f = ImageFont.truetype(str(FONTS / 'NotoSansKannada.ttf'), size, layout_engine=ImageFont.Layout.RAQM)
+        f.set_variation_by_axes([weight, 100])
+        return f
     if kind == 's':
         f = ImageFont.truetype(str(FONTS / 'Fraunces.ttf'), size)
         f.set_variation_by_axes([min(144, max(9, size)), weight, 0, 0])
