@@ -17,8 +17,9 @@ SEEDS = dict(bg='#F2EEF7', card='#FFFFFF', main='#3B2466', ink='#21163A', accent
 
 @lru_cache(maxsize=256)
 def font(kind, weight, size):
-    if kind == 'k':
-        f = ImageFont.truetype(str(FONTS / 'NotoSansKannada.ttf'), size, layout_engine=ImageFont.Layout.RAQM)
+    if kind in ('k', 'g'):
+        fn = 'NotoSansKannada.ttf' if kind == 'k' else 'NotoSansGujarati.ttf'
+        f = ImageFont.truetype(str(FONTS / fn), size, layout_engine=ImageFont.Layout.RAQM)
         f.set_variation_by_axes([weight, 100])
         return f
     if kind == 's':
