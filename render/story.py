@@ -1,5 +1,5 @@
 """Story reel v4 (15 Dec 2026): "Why does our ghee cost Rs 999?" told in 6 beats, local language + English,
-voiceover (Indic Parler-TTS lines in tts/out) + original dhol-pop music, cairo-drawn animated props.
+voiceover (AI4Bharat Indic-TTS, MIT; sped-up lines in tts/fast) + original dhol-pop music, cairo-drawn animated props.
 No film grain (grain made Instagram's re-encode look blurry); encoded at high bitrate.
 Usage: python3 render/story.py frames gu|mr   -> preview sheet
        python3 render/story.py render gu|mr   -> media/2026-12/ghee-story-<lang>.mp4"""
@@ -122,7 +122,9 @@ def offset(im, dx, dy, zoom=1.0):
 
 
 def jar_img(name, cx, cy, h, c, a=1.0, rot=0.0, shadow=True):
-    src = img(name); w = int(h * src.width / src.height)
+    if h < 4:
+        return
+    src = img(name); w = max(1, int(h * src.width / src.height))
     im = src.resize((w, int(h)), Image.LANCZOS)
     if rot:
         im = im.rotate(rot, resample=Image.BICUBIC, expand=True)
@@ -146,11 +148,11 @@ def s_hook(c_, lt, d, L):
     if lt > .15:
         x = Cx(c); g = x.g
         g.save(); g.translate(790, 760); g.rotate(-.22); g.scale(s, s)
-        rrect(g, -150, -70, 300, 140, 26); x.rgb(RED); g.fill()
-        g.arc(-115, 0, 12, 0, 2 * math.pi); x.rgb('#FFFFFF'); g.fill(); g.restore(); x.done()
-        f = font('s', 800, int(96 * s)); im = Image.new('RGBA', (int(600 * s) + 4, int(260 * s) + 4), (0, 0, 0, 0))
+        rrect(g, -175, -72, 350, 144, 26); x.rgb(RED); g.fill()
+        g.arc(-145, 0, 11, 0, 2 * math.pi); x.rgb('#FFFFFF'); g.fill(); g.restore(); x.done()
+        f = font('s', 800, int(88 * s)); im = Image.new('RGBA', (int(600 * s) + 4, int(260 * s) + 4), (0, 0, 0, 0))
         from PIL import ImageDraw
-        ImageDraw.Draw(im).text((im.width / 2 + 18 * s, im.height / 2), '₹999', font=f, fill='white', anchor='mm')
+        ImageDraw.Draw(im).text((im.width / 2 + 24 * s, im.height / 2), '₹999', font=f, fill='white', anchor='mm')
         im = im.rotate(12.6, resample=Image.BICUBIC, expand=True)
         c.im.alpha_composite(im, (int(790 - im.width / 2), int(760 - im.height / 2)))
     TX(c, L['hook2'], 1600, 110, GOLD, kind=L['k'], a=eo(seg(lt, .5, .8)))
@@ -304,7 +306,7 @@ def wav_read(p):
 
 def timing(lang):
     """Scene lengths from voiceover line lengths (+ small gaps); default if voiceover not ready."""
-    vo = [ROOT / 'tts' / 'out' / f'{lang}_{i + 1}.wav' for i in range(6)]
+    vo = [ROOT / 'tts' / 'fast' / f'{lang}_{i + 1}.wav' for i in range(6)]
     if not all(p.exists() for p in vo):
         return DEFAULT, None
     clips = [wav_read(p) for p in vo]
