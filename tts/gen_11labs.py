@@ -1,0 +1,25 @@
+"""Runs in GitHub Actions. ElevenLabs (Harsh's paid account, key in repo secret ELEVENLABS_API_KEY) -> tts/out11/<id>.mp3
+Voice: env VOICE_ID if set, else the first Indian-accent female voice in the account/library list."""
+import json, os, sys, urllib.request
+K = os.environ["ELEVENLABS_API_KEY"]
+def call(url, body=None):
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
+                                 headers={"xi-api-key": K, "Content-Type": "application/json"})
+    return urllib.request.urlopen(req, timeout=120).read()
+voices = json.loads(call("https://api.elevenlabs.io/v1/voices"))["voices"]
+for v in voices:
+    print("voice", v["voice_id"], v["name"], v.get("labels"), flush=True)
+vid = os.environ.get("VOICE_ID") or next(
+    (v["voice_id"] for v in voices if "indian" in json.dumps(v.get("labels", {})).lower()
+     and "female" in json.dumps(v.get("labels", {})).lower()), None)
+if not vid:
+    sh = json.loads(call("https://api.elevenlabs.io/v1/shared-voices?accent=indian&gender=female&page_size=10"))["voices"]
+    for v in sh: print("shared", v["voice_id"], v["name"], v.get("descriptive"), v.get("use_case"), flush=True)
+    vid = sh[0]["voice_id"]
+print("using", vid, flush=True)
+out = "tts/out11"; os.makedirs(out, exist_ok=True)
+for L in json.load(open("tts/lines.json")):
+    audio = call(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_192",
+                 {"text": L["text"], "model_id": os.environ.get("MODEL", "eleven_v3"),
+                  "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.35}})
+    open(f"{out}/{L['id']}.mp3", "wb").write(audio); print("ok", L["id"], flush=True)

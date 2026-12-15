@@ -1,0 +1,26 @@
+name: Voiceover (ElevenLabs)
+on:
+  workflow_dispatch:
+    inputs:
+      voice_id: {description: 'ElevenLabs voice id (blank = auto Indian female)', required: false, default: ''}
+      model: {description: 'model', required: false, default: 'eleven_v3'}
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE_ID: ${{ inputs.voice_id }}
+          MODEL: ${{ inputs.model }}
+        run: python3 tts/gen_11labs.py
+      - name: Commit
+        run: |
+          git config user.name "brve-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tts/out11
+          git diff --cached --quiet || git commit -m "ElevenLabs voiceover lines"
+          git pull --rebase -q && git push
