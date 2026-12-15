@@ -12,13 +12,14 @@ def call(url, body=None):
 voices = json.loads(call("https://api.elevenlabs.io/v1/voices"))["voices"]
 for v in voices:
     print("voice", v["voice_id"], v["name"], v.get("labels"), flush=True)
-vid = os.environ.get("VOICE_ID") or next(
+want = os.environ.get("VOICE_NAME") or "Riya"
+vid = os.environ.get("VOICE_ID") or next((v["voice_id"] for v in voices if want.lower() in v["name"].lower()), None)
+if False: next(
     (v["voice_id"] for v in voices if "indian" in json.dumps(v.get("labels", {})).lower()
      and "female" in json.dumps(v.get("labels", {})).lower()), None)
 if not vid:
-    sh = json.loads(call("https://api.elevenlabs.io/v1/shared-voices?accent=indian&gender=female&page_size=10"))["voices"]
+    sh = json.loads(call(f"https://api.elevenlabs.io/v1/shared-voices?accent=indian&gender=female&page_size=30&search={want}"))["voices"]
     for v in sh: print("shared", v["voice_id"], v["name"], v.get("descriptive"), v.get("use_case"), flush=True)
-    want = os.environ.get("VOICE_NAME", "Riya")
     pick = next((v for v in sh if v["name"].startswith(want)), sh[0])
     # shared library voices must be added to the account before use
     call(f"https://api.elevenlabs.io/v1/voices/add/{pick['public_owner_id']}/{pick['voice_id']}", {"new_name": "Brve " + pick["name"].split(" ")[0]})
