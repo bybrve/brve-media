@@ -1,0 +1,28 @@
+name: Voiceover (Indic Parler-TTS)
+on:
+  push:
+    paths: ['tts/lines.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Install
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet git+https://github.com/huggingface/parler-tts.git soundfile
+      - name: Generate
+        run: python tts/gen.py
+      - name: Commit
+        run: |
+          git config user.name "brve-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add tts/out
+          git diff --cached --quiet || git commit -m "Voiceover lines"
+          git pull --rebase -q && git push
