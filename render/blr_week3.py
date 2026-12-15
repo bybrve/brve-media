@@ -18,12 +18,9 @@ VIG = (1 - 0.28 * (((xx - RW / 2) / (RW / 2)) ** 2 + ((yy - RH / 2) / (RH / 2)) 
 
 
 def finish(im, t):
-    """Film grain + vignette + gentle handheld drift."""
-    dx = int(6 * math.sin(t * 1.7)); dy = int(5 * math.sin(t * 1.3 + 1))
-    im = im.transform(im.size, Image.AFFINE, (1.01, 0, dx - 5, 0, 1.01, dy - 9), resample=Image.BILINEAR)
-    a = np.asarray(im).astype(np.float32) * VIG
-    g = GRAIN[int(t * 12) % len(GRAIN)].repeat(2, 0).repeat(2, 1)[..., None]
-    a = (a + g).clip(0, 255).astype(np.uint8)
+    """Soft vignette only. (15 Dec: per-frame grain + resampled drift removed - they made Instagram's
+    re-encode look blurry.)"""
+    a = (np.asarray(im).astype(np.float32) * VIG).astype(np.uint8)
     return Image.fromarray(a)
 
 

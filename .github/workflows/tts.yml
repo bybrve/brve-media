@@ -1,22 +1,30 @@
-name: Voiceover (Indic Parler-TTS)
+name: Voiceover (AI4Bharat Indic-TTS)
 on:
-  push:
-    paths: ['tts/lines.json']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   tts:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
+        with: {python-version: '3.10'}
+      - name: Download checkpoints
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          gh api repos/AI4Bharat/Indic-TTS/releases/tags/v1-checkpoints-release --jq '.assets[].name'
+          mkdir -p ckpt
+          for l in gu mr; do
+            gh release download v1-checkpoints-release -R AI4Bharat/Indic-TTS -p "$l.zip" -D ckpt
+            unzip -q ckpt/$l.zip -d ckpt/$l
+          done
+          find ckpt -maxdepth 4 | head -50
       - name: Install
         run: |
-          pip install --quiet torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet git+https://github.com/huggingface/parler-tts.git soundfile && pip install --quiet torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet TTS==0.22.0 "transformers<4.40"
       - name: Generate
         run: python tts/gen.py
       - name: Commit
