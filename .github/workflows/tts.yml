@@ -15,8 +15,8 @@ jobs:
         with: {python-version: '3.11'}
       - name: Install
         run: |
-          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet git+https://github.com/huggingface/parler-tts.git soundfile
+          pip install --quiet torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet git+https://github.com/huggingface/parler-tts.git soundfile && pip install --quiet torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
       - name: Generate
         run: python tts/gen.py
       - name: Commit
