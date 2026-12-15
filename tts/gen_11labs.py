@@ -26,7 +26,7 @@ if not vid:
 print("using", vid, flush=True)
 out = "tts/out11"; os.makedirs(out, exist_ok=True)
 for L in json.load(open("tts/lines.json")):
-    audio = call(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_192",
+    audio = call(f"https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128",
                  {"text": L["text"], "model_id": os.environ.get("MODEL", "eleven_v3"),
                   "voice_settings": {"stability": 0.5, "similarity_boost": 0.8, "style": 0.35}})
     open(f"{out}/{L['id']}.mp3", "wb").write(audio); print("ok", L["id"], flush=True)
