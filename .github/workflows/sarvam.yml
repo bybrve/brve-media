@@ -7,6 +7,8 @@ on:
       voices: {description: 'comma list for samples', required: false, default: ''}
       model: {description: 'model', required: false, default: 'bulbul:v3'}
       pace: {description: 'pace', required: false, default: '1.05'}
+      lines: {description: 'lines json', required: false, default: 'tts/lines.json'}
+      outdir: {description: 'output dir', required: false, default: 'tts/sarvam'}
 permissions:
   contents: write
 jobs:
@@ -22,6 +24,8 @@ jobs:
           VOICES: ${{ inputs.voices }}
           MODEL: ${{ inputs.model }}
           PACE: ${{ inputs.pace }}
+          LINES: ${{ inputs.lines }}
+          OUTDIR: ${{ inputs.outdir }}
         run: python3 tts/gen_sarvam.py
       - name: Commit
         run: |

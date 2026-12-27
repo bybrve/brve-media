@@ -13,8 +13,8 @@ def tts(text, lang, speaker, pace=1.0):
     except urllib.error.HTTPError as e:
         print("HTTP", e.code, e.read()[:800], flush=True); raise
     return base64.b64decode(r["audios"][0])
-lines = json.load(open("tts/lines.json"))
-LANG = {"gu": "gu-IN", "mr": "mr-IN"}
+lines = json.load(open(os.environ.get("LINES") or "tts/lines.json"))
+LANG = {"gu": "gu-IN", "mr": "mr-IN", "hi": "hi-IN", "kn": "kn-IN"}
 if os.environ.get("MODE", "samples") == "samples":
     out = "tts/sarvam_samples"; os.makedirs(out, exist_ok=True)
     voices = (os.environ.get("VOICES") or "priya,neha,ishita,shreya,kavya,ritu,simran,roopa").split(",")
@@ -24,7 +24,7 @@ if os.environ.get("MODE", "samples") == "samples":
         for v in voices:
             open(f"{out}/{lg}_{v}.wav", "wb").write(tts(L["text"], LANG[lg], v.strip())); print("ok", lg, v, flush=True)
 else:
-    out = "tts/sarvam"; os.makedirs(out, exist_ok=True)
+    out = os.environ.get("OUTDIR") or "tts/sarvam"; os.makedirs(out, exist_ok=True)
     sp = os.environ["SPEAKER"]
     for L in lines:
         lg = L["id"].split("_")[0]
